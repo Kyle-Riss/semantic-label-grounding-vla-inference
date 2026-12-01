@@ -26,7 +26,7 @@ REPO="$(cd "$(dirname "$0")" && pwd)"
 #   STEP 11 A/B (2026-09-02) — 아래 둘을 번갈아 돈다
 #   C      /mnt/robotdata/xarm6_bundle_C_20260901       pi05_xarm6_v2_120_sg     frame_delta
 #   sgrel  /mnt/robotdata/xarm6_bundle_sgrel_20260901   pi05_xarm6_v2_120_sgrel  chunk_relative
-BUNDLE="${1:-/mnt/robotdata/xarm6_bundle_C_20260901}"
+BUNDLE="${1:?usage: bash run_server.sh <bundle_dir> [config_name] [port] [cag_omega]}"
 
 # 🔴 CONFIG 는 **번들의 manifest 에서 읽는다.** 인자로 따로 받으면 번들과 config 가
 #    어긋난 조합이 성립하고, A/B 처럼 둘을 번갈아 도는 실험에서 그건 한 번의 오타로
