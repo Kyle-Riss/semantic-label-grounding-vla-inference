@@ -22,10 +22,10 @@ import openpi.policies.droid_policy as droid_policy
 import openpi.policies.e6_policy as e6_policy
 
 # 🔴 2026-08-12 — `config_snippets.py` 에 이 import 가 빠져 있었다.
-# `LeRobotE7DataConfig.create()` 가 `e7_policy.E7Inputs` 를 부르는데 `NameError` 로
+# `LeRobotXarm6DataConfig.create()` 가 `xarm6_policy.Xarm6Inputs` 를 부르는데 `NameError` 로
 # 죽는다. ⚠️ **README 의 `984` 게이트는 이걸 못 잡는다** — 그 게이트는 `t.model.*` 만
 # 보고 `data.create()` 를 부르지 않기 때문이다(실제로 통과한 뒤에 발견했다).
-import openpi.policies.e7_policy as e7_policy
+import openpi.policies.xarm6_policy as xarm6_policy
 import openpi.policies.libero_policy as libero_policy
 import openpi.shared.download as _download
 import openpi.shared.normalize as _normalize
@@ -615,7 +615,7 @@ class TrainConfig:
 
 
 @dataclasses.dataclass(frozen=True)
-class LeRobotE7DataConfig(DataConfigFactory):
+class LeRobotXarm6DataConfig(DataConfigFactory):
     """Data config for xArm 6 (E7) LeRobot dataset.
 
     State/action are 7D: [j1..j6, gripper] — identical in shape and semantics to
@@ -665,8 +665,8 @@ class LeRobotE7DataConfig(DataConfigFactory):
             inputs=[_transforms.RepackTransform(repack)]
         )
         data_transforms = _transforms.Group(
-            inputs=[e7_policy.E7Inputs(model_type=model_config.model_type)],
-            outputs=[e7_policy.E7Outputs()],
+            inputs=[xarm6_policy.Xarm6Inputs(model_type=model_config.model_type)],
+            outputs=[xarm6_policy.Xarm6Outputs()],
         )
 
         if self.chunk_relative_actions:
@@ -694,7 +694,7 @@ class LeRobotE7DataConfig(DataConfigFactory):
 # Use `get_config` if you need to get a config by name in your code.
 _CONFIGS = [
     TrainConfig(
-        name="pi05_e7_grounded_lora",
+        name="pi05_xarm6_grounded_lora",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -726,11 +726,11 @@ _CONFIGS = [
             wrist_image_keys=(),
             image_keys=("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb"),
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v4",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v4",
             use_label_view=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_grounded_lora", asset_id="local/e7_books_v4"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_grounded_lora", asset_id="local/xarm6_books_v4"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=20_000,
@@ -743,7 +743,7 @@ _CONFIGS = [
         ema_decay=None,
     ),
     TrainConfig(
-        name="pi05_e7_grounded_v2_lora",
+        name="pi05_xarm6_grounded_v2_lora",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -775,12 +775,12 @@ _CONFIGS = [
             wrist_image_keys=(),
             image_keys=("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb"),
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v4",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v4",
             use_label_view=True,
             label_jitter=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_grounded_v2_lora", asset_id="local/e7_books_v4"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_grounded_v2_lora", asset_id="local/xarm6_books_v4"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=20_000,
@@ -793,25 +793,25 @@ _CONFIGS = [
         ema_decay=None,
     ),
     TrainConfig(
-        # Serves the 2026-08-19 bundle (`e7_v2_60_bundle`, step 19999), trained on
+        # Serves the 2026-08-19 bundle (`xarm6_v2_60_bundle`, step 19999), trained on
         # the corpus collected AFTER the 08-15 camera move. Same model as
-        # `pi05_e7_grounded_lora` in every field; the only differences are the
+        # `pi05_xarm6_grounded_lora` in every field; the only differences are the
         # dataset identifiers.
         #
         # It has to exist as its own entry rather than reusing the grounded config,
         # because `--policy.config` resolves the TrainConfig from THIS source tree
         # and `create_trained_policy` reads norm stats from
         # `<bundle>/assets/<data_config.asset_id>/norm_stats.json`. The bundle ships
-        # them under `local/e7_books_v2_60`; pointed at `local/e7_books_v4` the load
+        # them under `local/xarm6_books_v2_60`; pointed at `local/xarm6_books_v4` the load
         # dies with FileNotFoundError, and pointed at v1's stats it would normalise
         # against a different camera rig with a different divisor (47 train episodes,
         # holdout excluded) -- which does not raise at all.
-        name="pi05_e7_v2_60_lora",
+        name="pi05_xarm6_v2_60_lora",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
             action_horizon=16,
-            # On, for the reasons spelled out on `pi05_e7_grounded_lora` above. The
+            # On, for the reasons spelled out on `pi05_xarm6_grounded_lora` above. The
             # bundle manifest carries `discrete_state_input: true`, and the startup
             # gate compares it, so a False here would be caught -- but only if the
             # gate runs; keep the two in step.
@@ -825,11 +825,11 @@ _CONFIGS = [
             wrist_image_keys=(),
             image_keys=("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb"),
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v2_60",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v2_60",
             use_label_view=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_v2_60_lora", asset_id="local/e7_books_v2_60"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_v2_60_lora", asset_id="local/xarm6_books_v2_60"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=20_000,
@@ -842,7 +842,7 @@ _CONFIGS = [
         ema_decay=None,
     ),
     # ── M2' (Deployment Contract v1, 2026-08-26) ──────────────────────────────
-    # 번들 e7_handoff_20260826 이 `config_name` 으로 가리키는 정의다.
+    # 번들 xarm6_handoff_20260826 이 `config_name` 으로 가리키는 정의다.
     #
     # 🔴 이름 문제가 아니다. 서빙 경로가 `_config.get_config(name).model` 로 모델
     #    설정을 **소스에서 되살린다.** query_grounding / camera_role_embed / qg_slot /
@@ -852,14 +852,14 @@ _CONFIGS = [
     #
     # ⚠️ 학습 전용 필드는 옮기지 않았다 — 추론 경로가 읽지 않는다(실측: pi0_pytorch 가
     #    보는 것은 camera_role_embed · query_grounding · qg_rank · qg_slot 넷뿐).
-    #    특히 `qg_roi=e7_label_card_rois()` 는 그 함수가 이 트리에 없고 불필요하다.
+    #    특히 `qg_roi=xarm6_label_card_rois()` 는 그 함수가 이 트리에 없고 불필요하다.
     #    commit_window · grounding_target · label_jitter · episode_split_manifest ·
     #    val_* · acc_every 도 같은 이유로 생략했다.
     #
     # ⚠️ qg_slot=2 는 image_keys 의 **마지막 = right_wrist_0_rgb(라벨 뷰)** 다.
     #    순서가 다르면 엉뚱한 카메라에 주입되고 **에러가 안 난다** — 로드 시 대조할 것.
     TrainConfig(
-        name="pi05_e7_v2_120_qg_v2",
+        name="pi05_xarm6_v2_120_qg_v2",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -879,8 +879,8 @@ _CONFIGS = [
             qg_slot=2,
             qg_rank=64,
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v2_120",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v2_120",
             use_label_view=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
             # 학습 원본과 같은 문자열을 그대로 둔다 — norm_stats 를 camid 실험과 공유했다.
@@ -889,7 +889,7 @@ _CONFIGS = [
             # **번들 안** `assets/<asset_id>/norm_stats.json` 으로 다시 읽어 덮는다.
             # 그래도 원본과 다른 문자열을 적으면 이 파일을 계약 문서로 읽는 쪽이
             # 학습 assets 위치를 잘못 알게 된다.
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_v2_120_camid", asset_id="local/e7_books_v2_120"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_v2_120_camid", asset_id="local/xarm6_books_v2_120"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=6_000,
@@ -904,9 +904,9 @@ _CONFIGS = [
     ),
     # ─────────────────────────────────────────────────────────────────────────
     TrainConfig(
-        # Serves the 2026-08-20 bundle (`e7_v2_120_step20000_bundle`, step 20000),
+        # Serves the 2026-08-20 bundle (`xarm6_v2_120_step20000_bundle`, step 20000),
         # trained on the 119-episode corpus with FOUR sign layouts. Same model as
-        # `pi05_e7_v2_60_lora` in every field; only the dataset identifiers differ.
+        # `pi05_xarm6_v2_60_lora` in every field; only the dataset identifiers differ.
         #
         # Why the four layouts matter: in v2_60 `science` sat on the right in both
         # layouts, so position memory alone scored 66.7% and science had to be
@@ -921,12 +921,12 @@ _CONFIGS = [
         # `<bundle>/assets/<asset_id>/norm_stats.json`. The stats here were
         # recomputed from the new train split (95 episodes, 24 held out); reusing
         # v2_60's would normalise against a different divisor and would NOT raise.
-        name="pi05_e7_v2_120_lora",
+        name="pi05_xarm6_v2_120_lora",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
             action_horizon=16,
-            # On, for the reasons spelled out on `pi05_e7_grounded_lora` above.
+            # On, for the reasons spelled out on `pi05_xarm6_grounded_lora` above.
             discrete_state_input=True,
             paligemma_variant="gemma_2b",
             action_expert_variant="gemma_300m_lora_r16",
@@ -937,11 +937,11 @@ _CONFIGS = [
             wrist_image_keys=(),
             image_keys=("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb"),
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v2_120",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v2_120",
             use_label_view=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_v2_120_lora", asset_id="local/e7_books_v2_120"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_v2_120_lora", asset_id="local/xarm6_books_v2_120"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=40_000,
@@ -2041,7 +2041,7 @@ _CONFIGS = [
     ),
     # v23: vision LoRA Late (18~26), same dataset/action contract as v16
     TrainConfig(
-        name="pi05_e6_v23_lora",
+        name="pi05_magician_e6_lspeft",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -2164,21 +2164,21 @@ _CONFIGS = [
         ema_decay=None,
     ),
     # ── STEP 11 A/B (2026-09-02) ──────────────────────────────────────────────
-    # 번들 e7_bundle_C_20260901 이 `config_name` 으로 가리키는 정의다.
-    # 학습서버 `e7_trainconfig_20260902.tar.gz` 의 정의에서 **추론이 읽는 것만** 옮겼다.
+    # 번들 xarm6_bundle_C_20260901 이 `config_name` 으로 가리키는 정의다.
+    # 학습서버 `xarm6_trainconfig_20260902.tar.gz` 의 정의에서 **추론이 읽는 것만** 옮겼다.
     #
     # ⚠️ 생략한 학습 전용 필드 (M2' 때와 같은 판단, 위 M2' 주석 참조):
     #    qg_lambda/tau/direct/smooth/bounded/roi · commit_window · grounding_target ·
     #    label_jitter · episode_split_manifest/split · val_interval/val_batches · acc_every.
-    #    `e7_label_card_rois()` 와 `val_*` 는 이 트리에 존재하지도 않는다.
+    #    `xarm6_label_card_rois()` 와 `val_*` 는 이 트리에 존재하지도 않는다.
     #    ⚠️ `episode_split_manifest` 는 학습 데이터로더(data_loader.py:171-188)만 읽고
     #       `create_trained_policy` 는 열지 않는다(학습서버 R9 §4 확인).
     #
     # 🔴 `assets.asset_id` 가 번들의 norm_stats 경로다:
-    #    <번들>/assets/local/e7_books_v2_120_sg/norm_stats.json
+    #    <번들>/assets/local/xarm6_books_v2_120_sg/norm_stats.json
     #    이름만 바꿔 기존 config 를 쓰면 **예외 없이 통과하고 다른 통계로 정규화**한다.
     TrainConfig(
-        name="pi05_e7_v2_120_sg",
+        name="pi05_xarm6_v2_120_sg",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -2199,11 +2199,11 @@ _CONFIGS = [
             qg_slot=2,
             qg_rank=64,
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v2_120_sg",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v2_120_sg",
             use_label_view=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_v2_120_sg", asset_id="local/e7_books_v2_120_sg"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_v2_120_sg", asset_id="local/xarm6_books_v2_120_sg"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=20_000,
@@ -2217,21 +2217,21 @@ _CONFIGS = [
         ema_decay=None,
     ),
     # ── STEP 11 A/B (2026-09-02) ──────────────────────────────────────────────
-    # 번들 e7_bundle_sgrel_20260901 이 `config_name` 으로 가리키는 정의다.
-    # 학습서버 `e7_trainconfig_20260902.tar.gz` 의 정의에서 **추론이 읽는 것만** 옮겼다.
+    # 번들 xarm6_bundle_sgrel_20260901 이 `config_name` 으로 가리키는 정의다.
+    # 학습서버 `xarm6_trainconfig_20260902.tar.gz` 의 정의에서 **추론이 읽는 것만** 옮겼다.
     #
     # ⚠️ 생략한 학습 전용 필드 (M2' 때와 같은 판단, 위 M2' 주석 참조):
     #    qg_lambda/tau/direct/smooth/bounded/roi · commit_window · grounding_target ·
     #    label_jitter · episode_split_manifest/split · val_interval/val_batches · acc_every.
-    #    `e7_label_card_rois()` 와 `val_*` 는 이 트리에 존재하지도 않는다.
+    #    `xarm6_label_card_rois()` 와 `val_*` 는 이 트리에 존재하지도 않는다.
     #    ⚠️ `episode_split_manifest` 는 학습 데이터로더(data_loader.py:171-188)만 읽고
     #       `create_trained_policy` 는 열지 않는다(학습서버 R9 §4 확인).
     #
     # 🔴 `assets.asset_id` 가 번들의 norm_stats 경로다:
-    #    <번들>/assets/local/e7_books_v2_120_sgrel/norm_stats.json
+    #    <번들>/assets/local/xarm6_books_v2_120_sgrel/norm_stats.json
     #    이름만 바꿔 기존 config 를 쓰면 **예외 없이 통과하고 다른 통계로 정규화**한다.
     TrainConfig(
-        name="pi05_e7_v2_120_sgrel",
+        name="pi05_xarm6_v2_120_sgrel",
         model=pi0_config.Pi0Config(
             pi05=True,
             action_dim=32,
@@ -2252,8 +2252,8 @@ _CONFIGS = [
             qg_slot=2,
             qg_rank=64,
         ),
-        data=LeRobotE7DataConfig(
-            repo_id="local/e7_books_v2_120_sgrel",
+        data=LeRobotXarm6DataConfig(
+            repo_id="local/xarm6_books_v2_120_sgrel",
             use_label_view=True,
             # 🔴 이 config 가 존재하는 이유인 유일한 변수. 코퍼스가 절대 다음 관절각을
             #    담고 있고, 이것이 청크 첫 state 기준 상대값으로 바꾼다. 출력 쪽
@@ -2261,7 +2261,7 @@ _CONFIGS = [
             #    `joint_target_mode: absolute` 다. 실행기는 아무것도 더하면 안 된다.
             chunk_relative_actions=True,
             base_config=DataConfig(prompt_from_task=True, action_sequence_keys=("action",)),
-            assets=AssetsConfig(assets_dir="assets/pi05_e7_v2_120_sgrel", asset_id="local/e7_books_v2_120_sgrel"),
+            assets=AssetsConfig(assets_dir="assets/pi05_xarm6_v2_120_sgrel", asset_id="local/xarm6_books_v2_120_sgrel"),
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
         num_train_steps=20_000,
@@ -2280,13 +2280,28 @@ if len({config.name for config in _CONFIGS}) != len(_CONFIGS):
     raise ValueError("Config names must be unique.")
 _CONFIGS_DICT = {config.name: config for config in _CONFIGS}
 
+# Names these configs were trained, exported and logged under. Bundles still carry them.
+LEGACY_CONFIG_ALIASES: dict[str, str] = {
+    "pi05_e6_v23_lora": "pi05_magician_e6_lspeft",
+    "pi05_e7_grounded_lora": "pi05_xarm6_grounded_lora",
+    "pi05_e7_grounded_v2_lora": "pi05_xarm6_grounded_v2_lora",
+    "pi05_e7_v2_120_lora": "pi05_xarm6_v2_120_lora",
+    "pi05_e7_v2_120_qg_v2": "pi05_xarm6_v2_120_qg_v2",
+    "pi05_e7_v2_120_sg": "pi05_xarm6_v2_120_sg",
+    "pi05_e7_v2_120_sgrel": "pi05_xarm6_v2_120_sgrel",
+    "pi05_e7_v2_60_lora": "pi05_xarm6_v2_60_lora",
+}
+
 
 def cli() -> TrainConfig:
     return tyro.extras.overridable_config_cli({k: (k, v) for k, v in _CONFIGS_DICT.items()})
 
 
 def get_config(config_name: str) -> TrainConfig:
-    """Get a config by name."""
+    """Get a config by name. Names in LEGACY_CONFIG_ALIASES resolve to their current config."""
+    if config_name in LEGACY_CONFIG_ALIASES:
+        logging.warning("config %r was renamed to %r", config_name, LEGACY_CONFIG_ALIASES[config_name])
+        config_name = LEGACY_CONFIG_ALIASES[config_name]
     if config_name not in _CONFIGS_DICT:
         closest = difflib.get_close_matches(config_name, _CONFIGS_DICT.keys(), n=1, cutoff=0.0)
         closest_str = f" Did you mean '{closest[0]}'? " if closest else ""

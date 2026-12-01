@@ -1,7 +1,7 @@
 #!/bin/bash
 # E7 정책 서버 — 터미널 1.
 #
-#   bash run_server_e7.sh [번들경로] [config이름] [포트]
+#   bash run_server.sh [번들경로] [config이름] [포트]
 #
 # ⚠️ **경로를 하드코딩하지 않는다.** E6 의 `run_server_v*.sh` 14개가 전부
 #    `/media/<user>/새 볼륨1/...` 를 박아뒀고, HDD 를 UUID 마운트로 바꾼 뒤 **전부
@@ -9,7 +9,7 @@
 #
 # 🔴 `--policy.config` 는 체크포인트 안이 아니라 **openpi 소스의 TrainConfig 이름**을
 #    참조한다(`_config.get_config(name)`). 그 정의가 이 트리에 없으면 서빙이 안 된다 —
-#    E6 v20 이 orphan 이었던 이유다. `pi05_e7_grounded_lora` / `pi05_e7_grounded_v2_lora`
+#    E6 v20 이 orphan 이었던 이유다. `pi05_xarm6_grounded_lora` / `pi05_xarm6_grounded_v2_lora`
 #    는 2026-08-12 에 설치했다.
 set -e
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -17,16 +17,16 @@ REPO="$(cd "$(dirname "$0")" && pwd)"
 # 2026-08-19: v2 번들. **08-15 카메라 이동 이후** 코퍼스(59 에피소드 / 24,964 프레임)로
 # 학습한 첫 번들이다. 카메라가 옮겨졌으므로 **v1 번들을 이 리그에 쓰면 안 된다** —
 # 관측 분포가 다르고, norm_stats 도 다른 리그·다른 divisor(train 47개)로 계산됐다.
-#   v1     /mnt/robotdata/e7_fix_v2/e7_bundle_v1_merged        pi05_e7_grounded_lora
-#   v2_60  /mnt/robotdata/Dobot/e7_v2_60_bundle                pi05_e7_v2_60_lora
-#   v2_120 /mnt/robotdata/Dobot/e7_v2_120_step20000_bundle     pi05_e7_v2_120_lora  ← 지금
+#   v1     /mnt/robotdata/xarm6_fix_v2/xarm6_bundle_v1_merged        pi05_xarm6_grounded_lora
+#   v2_60  /mnt/robotdata/Dobot/xarm6_v2_60_bundle                pi05_xarm6_v2_60_lora
+#   v2_120 /mnt/robotdata/Dobot/xarm6_v2_120_step20000_bundle     pi05_xarm6_v2_120_lora  ← 지금
 #          119 에피소드 · **간판 배치 4개** · 홀드아웃 24개로 과적합 없음 확인
 # 둘 다 848텐서·attn_vec_merge=head_summed 라 **구조로는 구분되지 않는다.**
 # policy_node 의 지문 핀과 asset_id 검사가 갈라놓는다.
 #   STEP 11 A/B (2026-09-02) — 아래 둘을 번갈아 돈다
-#   C      /mnt/robotdata/e7_bundle_C_20260901       pi05_e7_v2_120_sg     frame_delta
-#   sgrel  /mnt/robotdata/e7_bundle_sgrel_20260901   pi05_e7_v2_120_sgrel  chunk_relative
-BUNDLE="${1:-/mnt/robotdata/e7_bundle_C_20260901}"
+#   C      /mnt/robotdata/xarm6_bundle_C_20260901       pi05_xarm6_v2_120_sg     frame_delta
+#   sgrel  /mnt/robotdata/xarm6_bundle_sgrel_20260901   pi05_xarm6_v2_120_sgrel  chunk_relative
+BUNDLE="${1:-/mnt/robotdata/xarm6_bundle_C_20260901}"
 
 # 🔴 CONFIG 는 **번들의 manifest 에서 읽는다.** 인자로 따로 받으면 번들과 config 가
 #    어긋난 조합이 성립하고, A/B 처럼 둘을 번갈아 도는 실험에서 그건 한 번의 오타로
@@ -106,7 +106,7 @@ export TORCHDYNAMO_DISABLE=1
 # 지금 서빙하는 번들의 지문을 고정 경로에 남긴다. inference_bridge 가 이걸 읽어
 # 롤아웃 로그에 싣는다 — 그게 없어서 run→번들 매핑이 사후 추론이 됐다(08-12~13).
 # 헤더 + expert o_proj 18개만 읽으므로 75MB, 기동을 지연시키지 않는다.
-FP=/tmp/e7_policy_bundle.json
+FP=/tmp/xarm6_policy_bundle.json
 PYTHONPATH="$HOME/xarm_quest_ws/src/xarm_vla_collector:$PYTHONPATH" \
     python3 -m xarm_vla_collector.bundle_fingerprint "$BUNDLE" > "$FP" 2>/dev/null \
     && echo " 지문   : $(python3 -c "import json;d=json.load(open('$FP'));print(d['discriminant_sha256'][:16], '·', d['n_tensors'], '텐서 ·', d['attn_vec_merge'])")" \

@@ -11,7 +11,7 @@ from openpi import transforms
 from openpi.models import model as _model
 
 
-def make_e7_example() -> dict:
+def make_xarm6_example() -> dict:
     """Creates a random input example for an E7-style policy (xArm 6)."""
     return {
         "observation/exterior_image_1_left": np.random.randint(256, size=(224, 224, 3), dtype=np.uint8),
@@ -21,9 +21,9 @@ def make_e7_example() -> dict:
     }
 
 
-def make_e7_label_example() -> dict:
+def make_xarm6_label_example() -> dict:
     """Input example for the 3-slot, label-grounded variant."""
-    return make_e7_example() | {
+    return make_xarm6_example() | {
         "observation/label_image": np.random.randint(256, size=(224, 224, 3), dtype=np.uint8),
         "prompt": "carry the science book",
     }
@@ -45,14 +45,14 @@ _SIDES = ("left", "center", "right")
 def _shelf_layouts(repo_id: str) -> dict[int, int] | None:
     """Which shelf position each episode's own category sits at, keyed by episode index.
 
-    Read from the dataset's own ``meta/e7_context.json`` rather than from a column, because
+    Read from the dataset's own ``meta/xarm6_context.json`` rather than from a column, because
     the layout is a property of the episode and the recorded frames already carry the episode
     index. Nothing is re-converted to add this.
 
     Returns None when the file is absent -- datasets without shelf signs simply have no
     grounding target, and the model raises only if a run actually asks for one.
     """
-    path = pathlib.Path.home() / ".cache/huggingface/lerobot" / repo_id / "meta/e7_context.json"
+    path = pathlib.Path.home() / ".cache/huggingface/lerobot" / repo_id / "meta/xarm6_context.json"
     if not path.exists():
         return None
     episodes = json.loads(path.read_text())["episodes"]
@@ -71,7 +71,7 @@ def _shelf_layouts(repo_id: str) -> dict[int, int] | None:
 
 
 @dataclasses.dataclass(frozen=True)
-class E7Inputs(transforms.DataTransformFn):
+class Xarm6Inputs(transforms.DataTransformFn):
     """xArm 6 (E7) inputs — 7D state/action, same contract as E6 v16+.
 
     Collection note: the xArm6 teleop path commands Cartesian velocity
@@ -102,7 +102,7 @@ class E7Inputs(transforms.DataTransformFn):
                 # 256 sequence tokens and a full SigLIP forward while
                 # contributing nothing. When a label view IS supplied it takes
                 # that slot for real. Requires the matching ``image_keys`` on
-                # :class:`Pi0Config` (see ``pi05_e7_v1_lora``).
+                # :class:`Pi0Config` (see ``pi05_xarm6_v1_lora``).
                 names = ("base_0_rgb", "left_wrist_0_rgb")
                 images = (hik_image, zed_image)
                 image_masks = (np.True_, np.True_)
@@ -157,7 +157,7 @@ class E7Inputs(transforms.DataTransformFn):
 
 
 @dataclasses.dataclass(frozen=True)
-class E7Outputs(transforms.DataTransformFn):
+class Xarm6Outputs(transforms.DataTransformFn):
     def __call__(self, data: dict) -> dict:
         acts = np.asarray(data["actions"])
         # action contract: [Δj1..Δj6, gripper] = 7D (same layout as E6 v16+)
