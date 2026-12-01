@@ -7,7 +7,7 @@ over WebSocket (openpi policy server).
 
 > **Status.** This tree is the server side as of 2026-10 (bundle-manifest config, camera-role
 > embedding, query grounding, semantic action guidance). The robot-side runtime — the ROS 2
-> package `xarm_vla_collector` (policy node, inference bridge, executor with anchor rebasing,
+> package `xarm_vla_collector` (data recorder, policy node, inference bridge, executor with anchor rebasing,
 > tracking-residual gate and fixed pacing) and the configs for the paper's 24k bundles — is
 > still only on the Jetson and will be added here.
 
@@ -15,7 +15,7 @@ over WebSocket (openpi policy server).
 
 | Stage | Repository |
 |---|---|
-| Data collection | [`dobot-xarm-datacollect`](https://github.com/Kyle-Riss/dobot-xarm-datacollect) at tag `paper2-dwo` |
+| Data collection (xArm6; ROS 2 collector `xarm_vla_collector`) | robot-side package, to be published — see Status in the inference repository |
 | Training and offline measurement | [`decision-window-oversampling-vla`](https://github.com/Kyle-Riss/decision-window-oversampling-vla) |
 | JAX → PyTorch export, deployment bundle | [`peft-lora-fold`](https://github.com/Kyle-Riss/peft-lora-fold) at tag `paper2-dwo` |
 | **On-robot inference** | this repository |
