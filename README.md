@@ -1,7 +1,7 @@
-# decision-window-oversampling-vla-inference
+# semantic-label-grounding-vla-inference
 
-On-robot policy server for **Decision-Window Oversampling for Scene-Text Grounding
-Vision-Language-Action Policies** (UFactory xArm6, NVIDIA Jetson AGX Orin).
+On-robot policy server for **Explicit Semantic Label-Based Grounding for Robotic Book Shelving
+with Reordered Shelf Labels** (UFactory xArm6, NVIDIA Jetson AGX Orin).
 Serves a PyTorch bundle exported by [`peft-lora-fold`](https://github.com/Kyle-Riss/peft-lora-fold)
 over WebSocket (openpi policy server).
 
@@ -16,8 +16,8 @@ over WebSocket (openpi policy server).
 | Stage | Repository |
 |---|---|
 | Data collection (xArm6; ROS 2 collector `xarm_vla_collector`) | robot-side package, to be published — see Status in the inference repository |
-| Training and offline measurement | [`decision-window-oversampling-vla`](https://github.com/Kyle-Riss/decision-window-oversampling-vla) |
-| JAX → PyTorch export, deployment bundle | [`peft-lora-fold`](https://github.com/Kyle-Riss/peft-lora-fold) at tag `paper2-dwo` |
+| Training and offline measurement | [`semantic-label-grounding-vla`](https://github.com/Kyle-Riss/semantic-label-grounding-vla) |
+| JAX → PyTorch export, deployment bundle | [`peft-lora-fold`](https://github.com/Kyle-Riss/peft-lora-fold) |
 | **On-robot inference** | this repository |
 
 ## Contract
