@@ -24,6 +24,7 @@ nothing has to be back-propagated through the chain itself.
 from __future__ import annotations
 
 import dataclasses
+import os
 import pathlib
 import xml.etree.ElementTree as ET
 
@@ -31,7 +32,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-DEFAULT_URDF = pathlib.Path("/home/<user>/26kp/ydg/DOBOT_6Axis_ROS2_V4/dobot_rviz/urdf/me6_robot.urdf")
+# Dobot ROS2 package URDF (DOBOT_6Axis_ROS2_V4/dobot_rviz/urdf/me6_robot.urdf); point E6_URDF at it.
+DEFAULT_URDF = pathlib.Path(os.path.expandvars("$E6_URDF"))
 MM_PER_M = 1000.0
 
 
