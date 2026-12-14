@@ -6,10 +6,14 @@ Serves a PyTorch bundle exported by [`peft-lora-fold`](https://github.com/Kyle-R
 over WebSocket (openpi policy server).
 
 > **Status.** This tree is the server side as of 2026-10 (bundle-manifest config, camera-role
-> embedding, query grounding, semantic action guidance). The robot-side runtime — the ROS 2
-> package `xarm_vla_collector` (data recorder, policy node, inference bridge, executor with anchor rebasing,
-> tracking-residual gate and fixed pacing) and the configs for the paper's 24k bundles — is
-> still only on the Jetson and will be added here.
+> embedding, query grounding, semantic action guidance). It does **not** yet contain the serving
+> path used for the paper's robot trials — the goal token with its latch, the fixed zero initial
+> noise, label-image canonicalisation, and the configs `pi05_xarm6_goal_lwin` and `pi05_xarm6_igp`;
+> those are in the training repository (`src/openpi/policies/policy.py`, `policy_config.py`,
+> `xarm6_label_canon.py`, `src/openpi/transforms.py`) and on the Jetson. The robot-side runtime — the ROS 2 package
+> `xarm_vla_collector` (data recorder, policy node, inference bridge, executor with anchor
+> rebasing, tracking-residual gate and fixed pacing) and the MCP context layer — is also still only
+> on the Jetson and will be added here.
 
 ## Pipeline
 
@@ -31,7 +35,7 @@ over WebSocket (openpi policy server).
 | Config | read from the bundle's `manifest.json` (`config_name`); old names resolve through `LEGACY_CONFIG_ALIASES` |
 
 Bundle checks and an executor reference implementation with conformance vectors are in the
-training repository under `docs/paper/tools/` (`check_bundle.py`, `executor_contract.py`).
+training repository under `docs/history/dwo/tools/` (`check_bundle.py`, `executor_contract.py`).
 
 ## Run
 
